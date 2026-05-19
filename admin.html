@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Admin Panel | Smart Tourist Guide</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<script>
+/* ================= ADMIN PROTECTION ================= */
+const role = localStorage.getItem("role");
+if(role !== "admin"){
+    alert("Access Denied");
+    window.location.href = "index.html";
+}
+</script>
+
+<header>
+    <h1>Admin Control Center</h1>
+    <p>Manage destinations, hotels, and dining options</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="#" onclick="startTripPlanning()">Plan Trip</a>
+    <a href="favourites.html">Favorites</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html" id="loginLink">Login</a>
+    <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+    <span id="userDisplay" style="font-weight:700; color:var(--primary);"></span>
+    <button id="logoutBtn" onclick="logout()" style="display:none; background:none; color:var(--text-muted); padding:0; border:none; font-size:0.9rem;">Logout</button>
+    
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</nav>
+
+<div class="container">
+    <div class="grid">
+        <!-- ================= ADD PLACE ================= -->
+        <div class="card">
+            <h2>Add Tourist Place</h2>
+            <form id="placeForm">
+                <label>Place Name</label>
+                <input type="text" id="place_name" placeholder="e.g. Mysore Palace" required>
+                
+                <label>Description</label>
+                <textarea id="description" placeholder="Brief overview of the location..." required></textarea>
+                
+                <label>City</label>
+                <select id="city" name="city" class="city-select">
+                    <option value="" disabled selected>Loading...</option>
+                </select>
+
+                <label>Image URL</label>
+                <input type="url" id="image_url" placeholder="https://images.unsplash.com/..." required>
+
+
+                
+                <button type="submit" style="width:100%;">Add Destination</button>
+            </form>
+            <p id="placeMsg"></p>
+        </div>
+
+        <!-- ================= ADD HOTEL ================= -->
+        <div class="card">
+            <h2>Add Hotel</h2>
+            <form id="hotelForm">
+                <label>Hotel Name</label>
+                <input type="text" id="hotel_name" placeholder="e.g. Grand Plaza" required>
+                
+                <label>City</label>
+                <select id="hotel_city" name="hotel_city" class="city-select">
+                    <option value="" disabled selected>Loading...</option>
+                </select>
+
+                
+                <label>Price Per Night (₹)</label>
+                <input type="number" id="price" placeholder="2500" required>
+                
+                <label>Official Rating (1-5)</label>
+                <input type="number" step="0.1" id="hotel_rating" placeholder="4.5" required>
+                
+                <button type="submit" style="width:100%;">Add Hotel</button>
+            </form>
+            <p id="hotelMsg"></p>
+        </div>
+
+        <!-- ================= ADD RESTAURANT ================= -->
+        <div class="card">
+            <h2>Add Restaurant</h2>
+            <form id="restaurantForm">
+                <label>Restaurant Name</label>
+                <input type="text" id="restaurant_name" placeholder="e.g. Spice Route" required>
+                
+                <label>City</label>
+                <select id="restaurant_city" name="restaurant_city" class="city-select">
+                    <option value="" disabled selected>Loading...</option>
+                </select>
+
+                
+                <label>Cuisine Type</label>
+                <input type="text" id="cuisine" placeholder="e.g. Italian, South Indian" required>
+                
+                <label>Meal Specialty</label>
+                <select id="meal_type">
+                    <option>Breakfast</option>
+                    <option>Lunch</option>
+                    <option>Dinner</option>
+                </select>
+
+                <label>Rating</label>
+                <input type="number" step="0.1" id="restaurant_rating" placeholder="4.2" required>
+                
+                <button type="submit" style="width:100%;">Add Restaurant</button>
+            </form>
+            <p id="restaurantMsg"></p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    Smart Tourist Guide System © 2026 | Admin Dashboard
+</footer>
+
+<script>
+/* ================= THEME LOGIC ================= */
+function initTheme() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = newTheme === 'dark' ? '☀️' : '🌙';
+}
+
+initTheme();
+
+/* ================= AUTH LOGIC ================= */
+const username = localStorage.getItem("username");
+const user_id = localStorage.getItem("user_id");
+
+document.getElementById("userDisplay").innerText = "Hi, " + username;
+document.getElementById("logoutBtn").style.display = "inline-block";
+document.getElementById("loginLink").style.display = "none";
+document.getElementById("adminLink").style.display = "inline-block";
+
+window.logout = function(){
+    localStorage.clear();
+    window.location.href = "index.html";
+}
+
+function startTripPlanning(){
+    const user = localStorage.getItem("user_id");
+    if(user && user !== "undefined" && user !== "null") {
+        window.location.href = "tripplanner.html";
+    } else {
+        window.location.href = "login.html";
+    }
+}
+
+/* ================= FETCH CITIES ================= */
+function fetchCities() {
+    fetch("/cities")
+
+    .then(res => res.json())
+    .then(data => {
+        const selects = document.querySelectorAll(".city-select");
+        selects.forEach(select => {
+            select.innerHTML = "";
+            data.forEach(city => {
+                const opt = document.createElement("option");
+                opt.value = city;
+                opt.innerText = city;
+                select.appendChild(opt);
+            });
+        });
+    });
+}
+
+fetchCities();
+
+/* ================= FORM SUBMISSIONS ================= */
+
+function handleForm(id, url, msgId) {
+    document.getElementById(id).addEventListener("submit", function(e){
+        e.preventDefault();
+        const formData = {};
+        new FormData(this).forEach((value, key) => formData[key] = value);
+        
+        // Manual mapping because FormData keys might not match IDs
+        const payload = {};
+        if(id === "placeForm") {
+            payload.place_name = document.getElementById("place_name").value;
+            payload.description = document.getElementById("description").value;
+            payload.city = document.getElementById("city").value;
+            payload.image_url = document.getElementById("image_url").value;
+        } else if(id === "hotelForm") {
+
+            payload.hotel_name = document.getElementById("hotel_name").value;
+            payload.city = document.getElementById("hotel_city").value;
+            payload.price = document.getElementById("price").value;
+            payload.rating = document.getElementById("hotel_rating").value;
+        } else if(id === "restaurantForm") {
+            payload.restaurant_name = document.getElementById("restaurant_name").value;
+            payload.city = document.getElementById("restaurant_city").value;
+            payload.cuisine = document.getElementById("cuisine").value;
+            payload.rating = document.getElementById("restaurant_rating").value;
+            payload.meal_type = document.getElementById("meal_type").value;
+        }
+
+        fetch(`/${url}`,{
+
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify(payload)
+        })
+        .then(res=>res.json())
+        .then(data=>{
+            const msg = document.getElementById(msgId);
+            msg.innerText = data.message;
+            msg.className = "success";
+            document.getElementById(id).reset();
+        });
+    });
+}
+
+handleForm("placeForm", "addPlace", "placeMsg");
+handleForm("hotelForm", "addHotel", "hotelMsg");
+handleForm("restaurantForm", "addRestaurant", "restaurantMsg");
+
+</script>
+
+</body>
+</html>

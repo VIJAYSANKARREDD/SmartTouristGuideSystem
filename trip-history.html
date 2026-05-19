@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Trip History | Smart Tourist Guide</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* Dashboard Layout */
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    min-height: 100vh;
+    background: var(--bg-main);
+}
+
+/* Sidebar Navigation */
+.sidebar {
+    background: linear-gradient(180deg, #0d1117 0%, #0f172a 100%);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.sidebar-logo {
+    padding: 1.75rem 1.5rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 0.5rem;
+    text-decoration: none !important;
+}
+
+.sidebar-logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+}
+
+.sidebar-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.sidebar-logo-text strong {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: 0.01em;
+}
+
+.sidebar-logo-text span {
+    font-size: 0.7rem;
+    color: #64748b;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sidebar-section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem 0.4rem;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0 0.75rem;
+}
+
+.sidebar-nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: relative;
+    letter-spacing: 0.01em;
+}
+
+.sidebar-nav a .nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    opacity: 0.8;
+}
+
+.sidebar-nav a:hover {
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+}
+
+.sidebar-nav a.active {
+    background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(6,182,212,0.08));
+    color: #a5b4fc;
+    font-weight: 600;
+    border-left: 2px solid #6366f1;
+    padding-left: calc(0.85rem - 2px);
+}
+
+.sidebar-nav a.active .nav-icon {
+    opacity: 1;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 1rem 0.75rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+/* Main Content Area */
+.main-content {
+    padding: 0;
+}
+
+/* Top Header */
+.top-header {
+    background: var(--bg-card);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.header-left h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.header-left p {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Dashboard Content */
+.dashboard-content {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* History Cards */
+.history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.history-card {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.history-card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-5px);
+}
+
+.history-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.history-card-header h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    color: var(--text-main);
+}
+
+.trip-id {
+    background: var(--primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.history-card-details {
+    margin-bottom: 1.5rem;
+}
+
+.history-card-details p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+.history-card-details strong {
+    color: var(--text-main);
+}
+
+.history-card-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.history-card-actions button {
+    flex: 1;
+    font-size: 0.9rem;
+    padding: 0.6rem 1rem;
+}
+
+/* Modal overlay styling */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 1200px;
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-2xl);
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.modal-header {
+    padding: 1.5rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.close-modal-btn {
+    background: none;
+    border: none;
+    font-size: 2.2rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: var(--transition);
+    line-height: 1;
+}
+
+.close-modal-btn:hover {
+    color: #ef4444;
+}
+
+.modal-body {
+    padding: 2.5rem;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* History Grid card badge design */
+.history-badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: inline-block;
+    margin-right: 0.4rem;
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+}
+
+.badge-budget { background: rgba(59, 130, 246, 0.12); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.25); }
+.badge-style { background: rgba(139, 92, 246, 0.12); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.25); }
+.badge-carbon { background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25); }
+
+/* Favorite heart icon */
+.btn-fav {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 0;
+}
+
+.btn-fav:hover {
+    transform: scale(1.2);
+}
+
+.btn-fav.active {
+    filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.6));
+}
+
+/* Share notification toast */
+.toast-notification {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: #10b981;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+    z-index: 10000;
+    animation: slideUp 0.3s ease-out;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Day timeline styles copied from planner to ensure 100% modal completeness */
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.packing-grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.checklist-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    border-radius: 16px;
+}
+
+.guide-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    border-radius: 16px;
+}
+
+.cost-bar-container {
+    background: rgba(255,255,255,0.05);
+    height: 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    margin: 1rem 0;
+}
+
+.cost-segment {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Flowchart styling */
+.route-flow-widget {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.route-steps-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow-x: auto;
+    padding: 0.5rem 0;
+    gap: 1rem;
+}
+.route-step-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 90px;
+    z-index: 2;
+    position: relative;
+}
+.route-step-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 0.5rem;
+    border: 3px solid var(--bg-card);
+    transition: var(--transition);
+}
+.route-step-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.15rem;
+}
+.route-step-val {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.route-connector {
+    flex-grow: 1;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), #8b5cf6);
+    border-radius: 2px;
+    min-width: 40px;
+    align-self: center;
+    margin-top: -24px;
+    z-index: 1;
+}
+
+/* Activity detail card styling in modal */
+.plan-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    gap: 1.5rem;
+    transition: var(--transition);
+}
+
+.plan-card:hover {
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.plan-card img {
+    width: 200px;
+    height: 135px;
+    object-fit: cover;
+}
+
+.plan-card-body {
+    padding: 1rem 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.plan-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--primary);
+    letter-spacing: 0.05em;
+}
+
+.plan-meta {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+/* Pulse animation for modal loading */
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.8; }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        z-index: 100;
+        transition: var(--transition);
+    }
+    
+    .sidebar.open {
+        left: 0;
+    }
+    
+    .mobile-menu-btn {
+        display: block;
+    }
+    .packing-grid-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 1025px) {
+    .mobile-menu-btn {
+        display: none;
+    }
+}
+
+.mobile-menu-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-main);
+    padding: 0.5rem;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🧭</div>
+            <div class="sidebar-logo-text">
+                <strong>Smart Tourist</strong>
+                <span>Guide System</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section-label">Navigation</div>
+        <nav class="sidebar-nav">
+            <a href="index.html">
+                <span class="nav-icon">⊞</span> Dashboard
+            </a>
+            <a href="destinations.html">
+                <span class="nav-icon">🗺</span> Destinations
+            </a>
+            <a href="tripplanner.html">
+                <span class="nav-icon">✈</span> Plan a Trip
+            </a>
+            <a href="favourites.html">
+                <span class="nav-icon">♡</span> Favourites
+            </a>
+            <a href="trip-history.html" class="active">
+                <span class="nav-icon">📋</span> Trip History
+            </a>
+        </nav>
+
+        <div class="sidebar-section-label" style="margin-top:0.75rem;">Account</div>
+        <nav class="sidebar-nav">
+            <a href="profile.html">
+                <span class="nav-icon">👤</span> Profile
+            </a>
+            <a href="#" onclick="openChatbot()">
+                <span class="nav-icon">💬</span> Travel Assistant
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <nav class="sidebar-nav" style="padding:0;">
+                <a href="#" onclick="logout()" style="color:#ef4444;">
+                    <span class="nav-icon">⏻</span> Logout
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                <h1>Trip History</h1>
+                <p>View and manage all your past plans</p>
+            </div>
+            <div class="header-right">
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" style="background:none; border:1px solid var(--border); padding:0.5rem; border-radius:50%;">🌙</button>
+                <div id="userInfo" style="display:flex; align-items:center; gap:1rem;">
+                    <span id="userDisplay" style="font-weight:700; color:var(--primary);"></span>
+                    <button onclick="logout()" style="background:none; border:1px solid var(--border); padding:0.5rem 1rem; border-radius:10px; font-size:0.9rem; cursor:pointer;">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+                <h2 style="margin:0;">Your Saved Travel Plans</h2>
+                <button onclick="loadTrips()" style="background:none; color:var(--primary); border:1px solid var(--primary); padding:0.5rem 1.25rem; border-radius:8px; font-weight:700; cursor:pointer; transition:var(--transition);">🔄 Refresh List</button>
+            </div>
+            
+            <div id="history" class="history-grid">
+                <!-- Loading State -->
+                <div style="grid-column: 1/-1; text-align: center; padding: 5rem 0;">
+                    <h3>Loading your travel history...</h3>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal for View Details -->
+<div id="tripDetailsModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTripTitle" style="margin:0;">Premium Trip Details</h2>
+                <p id="modalTripSubtitle" style="color:var(--text-muted); margin:0.25rem 0 0; font-size:0.95rem;"></p>
+            </div>
+            <button onclick="closeModal()" class="close-modal-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Loaded content will render here -->
+        </div>
+    </div>
+</div>
+
+<script>
+/* ================= THEME LOGIC ================= */
+function initTheme() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = newTheme === 'dark' ? '☀️' : '🌙';
+}
+
+initTheme();
+
+/* ================= AUTH LOGIC ================= */
+const username = localStorage.getItem("username");
+const user_id = localStorage.getItem("user_id");
+const role = localStorage.getItem("role");
+
+if(!user_id || user_id === "undefined" || user_id === "null") {
+    window.location.href = "login.html";
+}
+
+document.getElementById("userDisplay").innerText = username;
+
+window.logout = function(){
+    try {
+        localStorage.removeItem("username");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("role");
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error("Logout error:", error);
+    }
+}
+
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+function openChatbot() {
+    alert('Travel Assistant feature coming soon!');
+}
+
+/* ================= TOAST NOTIFICATION ================= */
+function showToast(message) {
+    const toast = document.createElement("div");
+    toast.className = "toast-notification";
+    toast.innerText = message;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 500);
+    }, 2500);
+}
+
+/* ================= LOAD HISTORY ================= */
+function loadTrips(){
+    fetch(`/myTrips/${user_id}`)
+    .then(res=>res.json())
+    .then(data=>{
+        let html = "";
+        if(data.length === 0){
+            html = `
+                <div class='card' style='text-align:center; grid-column:1/-1; padding:4rem 2rem;'>
+                    <h3>No trips planned yet</h3>
+                    <p style='color:var(--text-muted); margin-top:1rem;'>Start planning your first adventure!</p>
+                    <button onclick='window.location.href="tripplanner.html"' style='margin-top:1.5rem; padding:0.6rem 1.5rem; background:var(--primary); color:white; border:none; border-radius:10px; font-weight:700; cursor:pointer;'>Plan Your First Trip</button>
+                </div>`;
+        }else{
+            data.forEach(t=>{
+                const tripJson = encodeURIComponent(JSON.stringify(t));
+                const isFav = t.is_favorite === 1;
+                const budgetLabel = t.budget_type ? t.budget_type.toUpperCase() : "MIDRANGE";
+                const styleLabel = t.travel_style ? t.travel_style.replace(/_/g, ' ').toUpperCase() : "SOLO WANDERER";
+                const carbonVal = t.carbon_footprint ? Number(t.carbon_footprint).toFixed(1) : (Number(t.travelers || 1) * 12.5 * 3).toFixed(1);
+                
+                html += `
+                    <div class="history-card" id="trip-card-${t.trip_id}">
+                        <div>
+                            <div class="history-card-header">
+                                <div>
+                                    <h3 style="margin:0; font-size:1.4rem;">${t.destination}</h3>
+                                    <span style="font-size:0.8rem; color:var(--text-muted);">Trip ID #${t.trip_id}</span>
+                                </div>
+                            </div>
+                            <div class="history-card-details" style="display:flex; flex-direction:column; gap:0.4rem; margin:1rem 0;">
+                                <div>
+                                    <span class="history-badge badge-budget">${budgetLabel}</span>
+                                    <span class="history-badge badge-style">${styleLabel}</span>
+                                </div>
+                                <p style="margin:0.5rem 0 0; color:var(--text-muted);"><strong>Dates:</strong> ${new Date(t.start_date).toLocaleDateString()} → ${new Date(t.end_date).toLocaleDateString()}</p>
+                                <p style="margin:0; color:var(--text-muted);"><strong>Travelers:</strong> ${t.travelers} traveler(s)</p>
+                                <p style="margin:0;"><span class="history-badge badge-carbon" style="margin-top:0.5rem; display:inline-block;">Carbon generated: ${carbonVal} kg CO2e</span></p>
+                            </div>
+                        </div>
+                        <div class="history-card-actions">
+                            <button onclick="viewTripDetails('${tripJson}')" style="flex:2; font-weight:700; background:var(--primary); color:white; border:none; border-radius:10px; cursor:pointer;">View Details</button>
+                            <button onclick="shareTrip('${t.destination}', ${t.travelers}, '${budgetLabel}', '${carbonVal}')" style="flex:1; background:#10b981; color:white; border:none; border-radius:10px; font-weight:700; cursor:pointer;">Share</button>
+                            <button onclick="deleteTrip(${t.trip_id})" style="flex:1; background:#ef4444; color:white; border:none; border-radius:10px; font-weight:700; cursor:pointer;">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        document.getElementById("history").innerHTML = html;
+    })
+    .catch(err => {
+        console.error("Failed to load history:", err);
+        document.getElementById("history").innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem;"><h3>❌ Failed to load history list. Please try again.</h3></div>`;
+    });
+}
+
+/* ================= FAVORITE HEART TOGGLE ================= */
+function toggleFavorite(tripId, btn) {
+    fetch(`/toggleFavoriteTrip/${tripId}`, { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+        const isFav = btn.innerText.includes('🤍');
+        btn.innerText = isFav ? '❤️' : '🤍';
+        if(isFav) {
+            btn.classList.add('active');
+            showToast("Added to favorites ❤️");
+        } else {
+            btn.classList.remove('active');
+            showToast("Removed from favorites");
+        }
+    })
+    .catch(err => console.error("Toggle favorite error:", err));
+}
+
+/* ================= CLIPBOARD SHARE ================= */
+function shareTrip(destination, travelers, budget, carbon) {
+    const text = `✈️ My Premium Trip Plan generated on Smart Tourist Guide!\n\n📍 Destination: ${destination}\n👥 Travelers: ${travelers}\n💰 Budget: ${budget}\n🌱 Carbon Footprint: ${carbon} kg CO2e (Super Eco-friendly travel!)\n\nCheck out your personalized itinerary on the Smart Tourist Guide System!`;
+    navigator.clipboard.writeText(text).then(() => {
+        showToast("📢 Trip details copied to clipboard!");
+    });
+}
+
+/* ================= DELETE TRIP ================= */
+function deleteTrip(tripId) {
+    if(confirm('Are you sure you want to delete this trip plan from history?')) {
+        fetch(`/deleteTrip/${tripId}`, {
+            method: 'DELETE'
+        })
+        .then(res => res.json())
+        .then(data => {
+            showToast("🗑️ Trip plan deleted successfully");
+            loadTrips();
+        })
+        .catch(err => console.error("Delete trip error:", err));
+    }
+}
+
+/* ================= VIEW DETAILS MODAL RECONSTRUCTION ================= */
+function viewTripDetails(tripJsonEscaped) {
+    const t = JSON.parse(decodeURIComponent(tripJsonEscaped));
+    document.getElementById("modalTripTitle").innerText = `${t.destination} Premium Itinerary`;
+    document.getElementById("modalTripSubtitle").innerText = `${new Date(t.start_date).toLocaleDateString()} → ${new Date(t.end_date).toLocaleDateString()} | ${t.travelers} Traveler(s) | Budget: ${t.budget_type ? t.budget_type.toUpperCase() : 'MIDRANGE'}`;
+    document.getElementById("tripDetailsModal").style.display = "flex";
+    
+    document.getElementById("modalBody").innerHTML = `
+        <div style="text-align:center; padding:5rem 2rem;">
+            <div style="font-size:3rem; animation: pulse 1.5s infinite; display:inline-block; margin-bottom:1rem;">✈️</div>
+            <h3>Reassembling your premium schedule...</h3>
+            <p style="color:var(--text-muted); margin-top:0.5rem; font-size:0.95rem;">Assembling itinerary, local travel guides, weather forecasts, and route flowchart maps...</p>
+        </div>
+    `;
+    
+    const interestArr = t.interests ? t.interests.split(",") : [];
+    
+    fetch("/createTrip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            user_id: t.user_id,
+            destination: t.destination,
+            start_date: t.start_date,
+            end_date: t.end_date,
+            travelers: t.travelers,
+            budget_type: t.budget_type || "midrange",
+            travel_style: t.travel_style || "solo_explorer",
+            travel_pace: t.travel_pace || "moderate",
+            interests: interestArr,
+            isHistoryView: true
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("createTrip response:", data);
+        if (!data || !data.itinerary || !Array.isArray(data.itinerary) || data.itinerary.length === 0) {
+            const errMsg = data?.message || "No itinerary returned from server";
+            document.getElementById("modalBody").innerHTML = `<div style="text-align:center; padding:3rem; color:#ef4444;"><h3>⚠️ Could not load itinerary</h3><p style="margin-top:0.5rem; color:var(--text-muted);">${errMsg}</p><p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.5rem;">Check browser console for details.</p></div>`;
+            return;
+        }
+        
+        let bodyHtml = "";
+        
+        // 1. Day-by-day Weather Outlook
+        let weatherHtml = `
+        <div class="card" style="padding:1.5rem; border-radius:16px; border:1px solid var(--border); background:rgba(255,255,255,0.01);">
+            <h3 style="margin:0 0 1rem 0; font-size:1.15rem;">⛅ Day-by-Day Weather Outlook</h3>
+            <div class="weather-grid">`;
+        data.itinerary.forEach((day, index) => {
+            const w = getWeather(t.destination);
+            let icon = "☀️";
+            if (w.weather.includes("Rain")) icon = "🌧️";
+            else if (w.weather.includes("Cloud")) icon = "☁️";
+            else if (w.weather.includes("Storm")) icon = "⛈️";
+            weatherHtml += `
+                <div style="padding:1rem; background:rgba(255,255,255,0.03); border-radius:12px; border:1px solid var(--border); text-align:center; display:flex; flex-direction:column; gap:0.25rem;">
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">DAY ${index + 1}</span>
+                    <span style="font-size:1.8rem; margin:0.25rem 0;">${icon}</span>
+                    <span style="font-size:0.9rem; font-weight:700; color:var(--text-main);">${w.temp}°C</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted);">${w.weather}</span>
+                </div>`;
+        });
+        weatherHtml += `</div></div>`;
+        bodyHtml += weatherHtml;
+        
+        // 2. Interactive Packing Checklist and Local City Guide (Grid layout)
+        const essentials = data.packingList?.essentials || ['ID & Tickets', 'Sunscreen', 'Comfortable Shoes'];
+        const destinationSpecific = data.packingList?.destinationSpecific || [];
+        const styleSpecific = data.packingList?.styleSpecific || [];
+        const activitySpecific = data.packingList?.activitySpecific || [];
+        
+        const allPackingItems = [...new Set([...essentials, ...destinationSpecific, ...styleSpecific, ...activitySpecific])];
+        
+        let checklistHtml = `
+            <div class="packing-grid-container">
+                <div class="checklist-card">
+                    <h3 style="margin:0 0 1rem 0; font-size:1.15rem;">🎒 Interactive Travel Packing Checklist</h3>
+                    <div style="display:grid; grid-template-columns:1fr; gap:0.75rem;">`;
+        allPackingItems.forEach((item, index) => {
+            const itemId = `modal-pack-item-${index}`;
+            checklistHtml += `
+                <label for="${itemId}" style="display:flex; align-items:center; gap:0.75rem; background:rgba(255,255,255,0.02); padding:0.75rem 1rem; border-radius:8px; border:1px solid var(--border); cursor:pointer; transition:var(--transition);" onchange="this.style.opacity = this.querySelector('input').checked ? '0.5' : '1'; this.style.textDecoration = this.querySelector('input').checked ? 'line-through' : 'none';">
+                    <input type="checkbox" id="${itemId}" style="width:18px; height:18px; cursor:pointer;">
+                    <span style="font-size:0.95rem; font-weight:600; color:var(--text-main);">${item}</span>
+                </label>`;
+        });
+        checklistHtml += `</div></div>`;
+        
+        // 3. Local Essential Guide card
+        const know = data.thingsToKnow || { bestTime: 'October to March', language: 'Local, English', currency: 'INR', transport: 'Metro & Cabs', dressCode: 'Casual', tipping: '10%' };
+        const guideHtml = `
+                <div class="guide-card">
+                    <h3 style="margin:0 0 1rem 0; font-size:1.15rem;">💡 Essential ${t.destination} Local Guide</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+                        <div>
+                            <p style="margin:0; font-size:0.8rem; color:var(--text-muted); font-weight:800;">🌟 BEST TIME TO VISIT</p>
+                            <h4 style="margin:0.25rem 0 0; font-size:1.05rem; color:var(--text-main);">${know.bestTime}</h4>
+                        </div>
+                        <div>
+                            <p style="margin:0; font-size:0.8rem; color:var(--text-muted); font-weight:800;">🗣️ SPEAK LOCAL</p>
+                            <h4 style="margin:0.25rem 0 0; font-size:1.05rem; color:var(--text-main);">${know.language}</h4>
+                        </div>
+                        <div>
+                            <p style="margin:0; font-size:0.8rem; color:var(--text-muted); font-weight:800;">🚕 LOCAL TRANSIT</p>
+                            <h4 style="margin:0.25rem 0 0; font-size:1.05rem; color:var(--text-main);">${know.transport}</h4>
+                        </div>
+                        <div>
+                            <p style="margin:0; font-size:0.8rem; color:var(--text-muted); font-weight:800;">👕 DRESS CODE</p>
+                            <h4 style="margin:0.25rem 0 0; font-size:1.05rem; color:var(--text-main);">${know.dressCode}</h4>
+                        </div>
+                    </div>
+                    <div style="margin-top:1.5rem; padding:1rem; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:12px; display:flex; align-items:center; gap:0.75rem;">
+                        <span style="font-size:1.5rem;">🌟</span>
+                        <div>
+                            <p style="margin:0; font-size:0.75rem; color:#10b981; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">Local Insider Tip</p>
+                            <p style="margin:0.15rem 0 0; font-size:0.9rem; color:var(--text-main); font-weight:600;">${data.novelty?.localTip || 'Pack light and explore local cuisines!'}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        bodyHtml += checklistHtml + guideHtml;
+        
+        // 4. Budget Cost Allocation Progress Bar
+        const breakD = data.budgetBreakdown || { accommodation: 25000, food: 20000, activities: 15000, transport: 10000 };
+        const totalCost = Number(data.estimated_budget || 70000);
+        const accomPct = Math.round((breakD.accommodation / totalCost) * 100) || 35;
+        const foodPct = Math.round((breakD.food / totalCost) * 100) || 30;
+        const actPct = Math.round((breakD.activities / totalCost) * 100) || 20;
+        const transPct = 100 - accomPct - foodPct - actPct;
+        
+        const costHtml = `
+            <div class="card" style="padding:1.5rem; border-radius:16px; border:1px solid var(--border); background:rgba(255,255,255,0.01);">
+                <h3 style="margin:0 0 0.5rem 0; font-size:1.15rem;">📊 Visual Budget Cost Allocation</h3>
+                <p style="color:var(--text-muted); margin:0 0 1.5rem 0; font-size:0.9rem; font-weight:600;">Estimated Total: Rs. ${totalCost.toLocaleString("en-IN")}</p>
+                <div class="cost-bar-container">
+                    <div class="cost-segment" style="width:${accomPct}%; background:#10b981;">${accomPct}%</div>
+                    <div class="cost-segment" style="width:${foodPct}%; background:#f59e0b;">${foodPct}%</div>
+                    <div class="cost-segment" style="width:${actPct}%; background:#8b5cf6;">${actPct}%</div>
+                    <div class="cost-segment" style="width:${transPct}%; background:#ec4899;">${transPct}%</div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-top:1.5rem;">
+                    <div style="padding:1rem; background:rgba(255,255,255,0.01); border-radius:12px; border-left:4px solid #10b981; border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border);">
+                        <span style="font-size:0.8rem; color:var(--text-muted); display:block; font-weight:700;">ACCOMMODATION</span>
+                        <h4 style="margin:0.25rem 0 0; color:var(--text-main);">Rs. ${Number(breakD.accommodation).toLocaleString("en-IN")}</h4>
+                    </div>
+                    <div style="padding:1rem; background:rgba(255,255,255,0.01); border-radius:12px; border-left:4px solid #f59e0b; border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border);">
+                        <span style="font-size:0.8rem; color:var(--text-muted); display:block; font-weight:700;">FOOD & DINING</span>
+                        <h4 style="margin:0.25rem 0 0; color:var(--text-main);">Rs. ${Number(breakD.food).toLocaleString("en-IN")}</h4>
+                    </div>
+                    <div style="padding:1rem; background:rgba(255,255,255,0.01); border-radius:12px; border-left:4px solid #8b5cf6; border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border);">
+                        <span style="font-size:0.8rem; color:var(--text-muted); display:block; font-weight:700;">ACTIVITIES</span>
+                        <h4 style="margin:0.25rem 0 0; color:var(--text-main);">Rs. ${Number(breakD.activities).toLocaleString("en-IN")}</h4>
+                    </div>
+                    <div style="padding:1rem; background:rgba(255,255,255,0.01); border-radius:12px; border-left:4px solid #ec4899; border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border);">
+                        <span style="font-size:0.8rem; color:var(--text-muted); display:block; font-weight:700;">TRANSPORTATION</span>
+                        <h4 style="margin:0.25rem 0 0; color:var(--text-main);">Rs. ${Number(breakD.transport || 10000).toLocaleString("en-IN")}</h4>
+                    </div>
+                </div>
+            </div>`;
+        bodyHtml += costHtml;
+        
+        // 5. Stylized Daily Route Flow Chart Maps & detailed day cards
+        data.itinerary.forEach((day, index) => {
+            // Server returns: day.morning.place, day.morning.breakfast, day.afternoon.place, day.afternoon.lunch, day.evening.place, day.evening.dinner, day.evening.stayHotel
+            const morningPlace = day.morning?.place || {};
+            const breakfastSpot = day.morning?.breakfast || {};
+            const afternoonPlace = day.afternoon?.place || {};
+            const lunchSpot = day.afternoon?.lunch || {};
+            const eveningPlace = day.evening?.place || {};
+            const dinnerSpot = day.evening?.dinner || {};
+            const stayHotel = day.evening?.stayHotel || day.checkIn || {};
+
+            const p1Name = morningPlace.place_name || "Morning Visit";
+            const rBreakfast = breakfastSpot.restaurant_name || "Breakfast spot";
+            const p2Name = afternoonPlace.place_name || "Afternoon Viewpoint";
+            const rLunch = lunchSpot.restaurant_name || "Local lunch spot";
+            const p3Name = eveningPlace.place_name || "Evening Spot";
+            const rDinner = dinnerSpot.restaurant_name || "Dinner spot";
+            const hotelName = stayHotel.hotel_name || "Rest stop hotel";
+            const morningTime = day.morning?.time || "9:00 AM";
+            const afternoonTime = day.afternoon?.time || "3:00 PM";
+            const eveningTime = day.evening?.time || "7:00 PM";
+
+            bodyHtml += `
+                <div class="card" style="padding:2rem; border-radius:20px; border:1px solid var(--border); margin-bottom:2rem; background:rgba(255,255,255,0.01);">
+                    <div style="border-bottom:1px solid var(--border); padding-bottom:1rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0; font-size:1.4rem; color:var(--primary);">📅 Day ${index + 1} Schedule</h3>
+                        <span style="background:var(--primary); color:white; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.8rem; font-weight:800;">${day.date || `Day ${index + 1}`}</span>
+                    </div>
+
+                    <!-- Route Flow Chart -->
+                    <div class="route-flow-widget">
+                        <div class="route-steps-container">
+                            <div class="route-step-node">
+                                <div class="route-step-icon">🏨</div>
+                                <span class="route-step-label">Stay</span>
+                                <span class="route-step-val" title="${hotelName}">${hotelName.substring(0,10)}...</span>
+                            </div>
+                            <div class="route-connector"></div>
+                            <div class="route-step-node">
+                                <div class="route-step-icon" style="background:#f59e0b;">🍳</div>
+                                <span class="route-step-label">Breakfast</span>
+                                <span class="route-step-val" title="${rBreakfast}">${rBreakfast.substring(0,10)}...</span>
+                            </div>
+                            <div class="route-connector"></div>
+                            <div class="route-step-node">
+                                <div class="route-step-icon" style="background:#8b5cf6;">🏛️</div>
+                                <span class="route-step-label">Morning</span>
+                                <span class="route-step-val" title="${p1Name}">${p1Name.substring(0,10)}...</span>
+                            </div>
+                            <div class="route-connector"></div>
+                            <div class="route-step-node">
+                                <div class="route-step-icon" style="background:#f59e0b;">🥗</div>
+                                <span class="route-step-label">Lunch</span>
+                                <span class="route-step-val" title="${rLunch}">${rLunch.substring(0,10)}...</span>
+                            </div>
+                            <div class="route-connector"></div>
+                            <div class="route-step-node">
+                                <div class="route-step-icon" style="background:#8b5cf6;">🏞️</div>
+                                <span class="route-step-label">Evening</span>
+                                <span class="route-step-val" title="${p3Name}">${p3Name.substring(0,10)}...</span>
+                            </div>
+                            <div class="route-connector"></div>
+                            <div class="route-step-node">
+                                <div class="route-step-icon" style="background:#f59e0b;">🍲</div>
+                                <span class="route-step-label">Dinner</span>
+                                <span class="route-step-val" title="${rDinner}">${rDinner.substring(0,10)}...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail Cards -->
+                    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+                        ${morningPlace.place_name ? buildActivityCard("🌅 Morning Activity (" + morningTime + ")", morningPlace, t.destination, "places", morningTime + " - 12:30 PM", "Sightseeing & exploration") : ""}
+                        ${breakfastSpot.restaurant_name ? buildActivityCard("🍳 Breakfast", breakfastSpot, t.destination, "restaurants", "8:00 AM - 9:00 AM", "Morning meal") : ""}
+                        ${lunchSpot.restaurant_name ? buildActivityCard("🥗 Lunch Stop", lunchSpot, t.destination, "restaurants", "1:00 PM - 2:30 PM", "Local cuisines & recommendations") : ""}
+                        ${afternoonPlace.place_name ? buildActivityCard("☀️ Afternoon Spot (" + afternoonTime + ")", afternoonPlace, t.destination, "places", afternoonTime + " - 6:00 PM", "Scenic sightseeing") : ""}
+                        ${dinnerSpot.restaurant_name ? buildActivityCard("🍲 Dinner & Evening (" + eveningTime + ")", dinnerSpot, t.destination, "restaurants", eveningTime + " - 10:00 PM", "Fine dining") : ""}
+                    </div>
+                </div>`;
+        });
+        
+        document.getElementById("modalBody").innerHTML = bodyHtml;
+    })
+    .catch(err => {
+        console.error("Failed to reconstruct itinerary details:", err);
+        document.getElementById("modalBody").innerHTML = `<div style="text-align:center; padding:3rem; color:#ef4444;"><h3>❌ Failed to generate the complete schedule. Please check server connections.</h3></div>`;
+    });
+}
+
+function closeModal() {
+    document.getElementById("tripDetailsModal").style.display = "none";
+}
+
+/* ================= MODAL IMAGE & OTHER HELPERS ================= */
+function realImageAttrs(title, city, type) {
+    const key = `${city}_${type}_${title}`.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const fallbackMap = {
+        places: `https://images.unsplash.com/photo-1596422846543-75c6fc18a523?auto=format&fit=crop&w=500&q=80`,
+        restaurants: `https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=500&q=80`,
+        hotels: `https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=500&q=80`
+    };
+    return `src="${fallbackMap[type] || fallbackMap.places}" data-entity-key="${key}"`;
+}
+
+function markImageUnavailable(img) {
+    img.src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80";
+}
+
+function getWeather(city) {
+    const types = ["☀️ Sunny", "⛅ Partly Cloudy", "☁️ Cloudy", "🌦️ Light Rain", "⛈️ Thunderstorm"];
+    const temp = Math.floor(Math.random() * (35 - 15 + 1)) + 15;
+    const weather = types[Math.floor(Math.random() * types.length)];
+    return { temp, weather };
+}
+
+function buildActivityCard(label, item, destination, type, time, note) {
+    const title = item.place_name || item.restaurant_name || item.hotel_name || "Recommended stop";
+    const rating = Number(item.rating || 4.5).toFixed(1);
+    const desc = item.description || item.cuisine || item.address || "";
+    return `
+        <div class="plan-card">
+            <img ${realImageAttrs(title, destination, type)} onerror="markImageUnavailable(this)">
+            <div class="plan-card-body">
+                <span class="plan-label">${label}</span>
+                <h4 style="margin:0.25rem 0 0; color:var(--text-main); font-size:1.1rem;">${title}</h4>
+                ${desc ? `<p style="margin:0.3rem 0 0; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">${desc.substring(0,100)}${desc.length>100?'...':''}</p>` : ''}
+                <div class="plan-meta">
+                    <span>🕒 ${time}</span>
+                    <span>⭐ ${rating}</span>
+                    <span>📝 ${note}</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+loadTrips();
+</script>
+
+</body>
+
+</html>

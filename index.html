@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<title>Smart Tourist Guide | Travel Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+
+
+
+<style>
+/* Dashboard Layout */
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    min-height: 100vh;
+    background: var(--bg-main);
+}
+
+/* Sidebar Navigation */
+.sidebar {
+    background: linear-gradient(180deg, #0d1117 0%, #0f172a 100%);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.sidebar-logo {
+    padding: 1.75rem 1.5rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 0.5rem;
+    text-decoration: none !important;
+}
+
+.sidebar-logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+}
+
+.sidebar-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.sidebar-logo-text strong {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: 0.01em;
+}
+
+.sidebar-logo-text span {
+    font-size: 0.7rem;
+    color: #64748b;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sidebar-section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem 0.4rem;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0 0.75rem;
+}
+
+.sidebar-nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: relative;
+    letter-spacing: 0.01em;
+}
+
+.sidebar-nav a .nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    opacity: 0.8;
+}
+
+.sidebar-nav a:hover {
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+}
+
+.sidebar-nav a.active {
+    background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(6,182,212,0.08));
+    color: #a5b4fc;
+    font-weight: 600;
+    border-left: 2px solid #6366f1;
+    padding-left: calc(0.85rem - 2px);
+}
+
+.sidebar-nav a.active .nav-icon { opacity: 1; }
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 1rem 0.75rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Main Content Area */
+.main-content {
+    padding: 0;
+}
+
+/* Top Header */
+.top-header {
+    background: var(--bg-card);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.header-left h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.header-left p {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.auth-buttons button,
+.auth-buttons a {
+    padding: 0.6rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: scale(1.02);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* Dashboard Content */
+.dashboard-content {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Welcome Section */
+.welcome-section {
+    background: linear-gradient(135deg, rgba(15, 59, 87, 0.05), rgba(13, 148, 136, 0.05));
+    border-radius: 20px;
+    padding: 3rem;
+    margin-bottom: 3rem;
+    border: 1px solid var(--border);
+}
+
+.welcome-section h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-main);
+}
+
+.welcome-section p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 700px;
+    margin-bottom: 2rem;
+}
+
+/* Feature Cards */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.feature-card {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+}
+
+.feature-card-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+}
+
+.feature-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-main);
+}
+
+.feature-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Stats Section */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Info Cards */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.info-card {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+}
+
+.info-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--primary);
+}
+
+.info-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.info-card li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.info-card li:last-child {
+    border-bottom: none;
+}
+
+.info-card li::before {
+    content: "•";
+    color: var(--accent);
+    font-weight: 800;
+    margin-right: 0.75rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        z-index: 100;
+        transition: var(--transition);
+    }
+    
+    .sidebar.open {
+        left: 0;
+    }
+    
+    .mobile-menu-btn {
+        display: block;
+    }
+}
+
+@media (min-width: 1025px) {
+    .mobile-menu-btn {
+        display: none;
+    }
+}
+
+.mobile-menu-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-main);
+    padding: 0.5rem;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🧭</div>
+            <div class="sidebar-logo-text">
+                <strong>Smart Tourist</strong>
+                <span>Guide System</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section-label">Navigation</div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="active">
+                <span class="nav-icon">⊞</span> Dashboard
+            </a>
+            <a href="destinations.html">
+                <span class="nav-icon">🗺</span> Destinations
+            </a>
+            <a href="tripplanner.html">
+                <span class="nav-icon">✈</span> Plan a Trip
+            </a>
+            <a href="favourites.html">
+                <span class="nav-icon">♡</span> Favourites
+            </a>
+            <a href="trip-history.html">
+                <span class="nav-icon">📋</span> Trip History
+            </a>
+        </nav>
+
+        <div class="sidebar-section-label" style="margin-top:0.75rem;">Account</div>
+        <nav class="sidebar-nav">
+            <a href="profile.html">
+                <span class="nav-icon">👤</span> Profile
+            </a>
+            <a href="#" onclick="openChatbot()">
+                <span class="nav-icon">💬</span> Travel Assistant
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <nav class="sidebar-nav" style="padding:0;">
+                <a href="#" onclick="logout()" style="color:#ef4444;">
+                    <span class="nav-icon">⏻</span> Logout
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                <h1>Welcome to Your Travel Dashboard</h1>
+                <p>Plan, explore, and track your journeys</p>
+            </div>
+            <div class="header-right">
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" style="background:none; border:1px solid var(--border); padding:0.5rem; border-radius:50%; font-size:1.2rem;">🌙</button>
+                <div class="auth-buttons" id="authButtons">
+                    <a href="login.html" class="btn-secondary">Login</a>
+                    <a href="login.html?tab=register" class="btn-primary">Register</a>
+                </div>
+                <div id="userInfo" style="display:none; align-items:center; gap:1rem;">
+                    <span id="userDisplay" style="font-weight:700; color:var(--primary);"></span>
+                    <button onclick="logout()" style="background:none; border:1px solid var(--border); padding:0.5rem 1rem; border-radius:10px; font-size:0.9rem;">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h2>Plan Your Perfect Journey</h2>
+                <p>Discover amazing destinations, create personalized itineraries, track your travel history, and get intelligent recommendations for your next adventure.</p>
+                <button onclick="startTripPlanning()" class="btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;">Start Planning Your Trip</button>
+            </div>
+
+            <!-- User Stats (shown when logged in) -->
+            <div id="userStats" style="display:none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="tripCount">0</div>
+                        <div class="stat-label">Trips Planned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="favCount">0</div>
+                        <div class="stat-label">Saved Favorites</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="explorerLevel">1</div>
+                        <div class="stat-label">Explorer Level</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Cards -->
+            <div class="feature-grid">
+                <div class="feature-card" onclick="window.location.href='destinations.html'">
+                    <div class="feature-card-icon">🗺️</div>
+                    <h3>Explore Destinations</h3>
+                    <p>Browse through curated destinations with detailed information, ratings, and reviews from fellow travelers.</p>
+                </div>
+                <div class="feature-card" onclick="startTripPlanning()">
+                    <div class="feature-card-icon">📋</div>
+                    <h3>Generate Trip Plan</h3>
+                    <p>Create personalized itineraries with smart recommendations, budget estimation, and day-wise scheduling.</p>
+                </div>
+                <div class="feature-card" onclick="window.location.href='favourites.html'">
+                    <div class="feature-card-icon">❤️</div>
+                    <h3>Save Favorites</h3>
+                    <p>Bookmark your favorite places and build your personal collection of must-visit destinations.</p>
+                </div>
+                <div class="feature-card" onclick="window.location.href='trip-history.html'">
+                    <div class="feature-card-icon">📚</div>
+                    <h3>Trip History</h3>
+                    <p>View all your past trips, track your travel patterns, and revisit your favorite memories.</p>
+                </div>
+                <div class="feature-card" onclick="window.location.href='profile.html'">
+                    <div class="feature-card-icon">👤</div>
+                    <h3>Your Profile</h3>
+                    <p>Manage your account, view your explorer status, and customize your travel preferences.</p>
+                </div>
+                <div class="feature-card" onclick="openChatbot()">
+                    <div class="feature-card-icon">💬</div>
+                    <h3>Travel Assistant</h3>
+                    <p>Get instant help with travel planning, destination recommendations, and expert travel tips.</p>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>System Features</h3>
+                    <ul>
+                        <li>Smart itinerary generation based on preferences</li>
+                        <li>Budget estimation and breakdown</li>
+                        <li>Weather integration for trip planning</li>
+                        <li>Sustainable travel recommendations</li>
+                        <li>Carbon footprint tracking</li>
+                        <li>Multi-city trip planning</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>Available Destinations</h3>
+                    <ul>
+                        <li>Bangalore - Garden City</li>
+                        <li>Mysore - City of Palaces</li>
+                        <li>Goa - Beach Paradise</li>
+                        <li>Coorg - Scotland of India</li>
+                        <li>Ooty - Queen of Hill Stations</li>
+                        <li>Munnar - Tea Gardens</li>
+                        <li>Jaipur - Pink City</li>
+                        <li>Manali - Valley of Gods</li>
+                        <li>Hampi - Ancient Ruins</li>
+                        <li>Hyderabad - City of Pearls</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+/* ================= THEME LOGIC ================= */
+function initTheme() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = newTheme === 'dark' ? '☀️' : '🌙';
+}
+
+initTheme();
+
+/* ================= AUTH LOGIC ================= */
+const username = localStorage.getItem("username");
+const user_id = localStorage.getItem("user_id");
+const role = localStorage.getItem("role");
+
+if(user_id && user_id !== "undefined" && user_id !== "null") {
+    document.getElementById("authButtons").style.display = "none";
+    document.getElementById("userInfo").style.display = "flex";
+    document.getElementById("userDisplay").innerText = username;
+    document.getElementById("userStats").style.display = "block";
+    
+    // Load user stats
+    fetch(`/myTrips/${user_id}`)
+    .then(res=>res.json())
+    .then(data=>document.getElementById('tripCount').innerText = data.length);
+    
+    fetch(`/favorites/${user_id}`)
+    .then(res=>res.json())
+    .then(data=>document.getElementById('favCount').innerText = data.length);
+    
+    fetch(`/userStats/${user_id}`)
+    .then(res=>res.json())
+    .then(data=>{
+        const tripCount = data.tripCount || 0;
+        const level = Math.floor(tripCount / 2) + 1;
+        document.getElementById('explorerLevel').innerText = level;
+    });
+} else {
+    document.getElementById("authButtons").style.display = "flex";
+    document.getElementById("userInfo").style.display = "none";
+    document.getElementById("userStats").style.display = "none";
+}
+
+window.logout = function(){
+    console.log("Logout function called");
+    try {
+        localStorage.removeItem("username");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("role");
+        console.log("LocalStorage cleared");
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Error during logout. Please try again.");
+    }
+}
+
+function startTripPlanning(){
+    const user = localStorage.getItem("user_id");
+    if(user && user !== "undefined" && user !== "null") {
+        window.location.href = "tripplanner.html";
+    } else {
+        alert("Please login to plan your trip");
+        window.location.href = "login.html";
+    }
+}
+
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+function openChatbot() {
+    alert('Travel Assistant feature coming soon!');
+}
+</script>
+
+</body>
+
+</html>

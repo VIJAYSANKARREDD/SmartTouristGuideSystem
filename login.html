@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<title>Authentication | Smart Tourist Guide</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+
+</head>
+
+<body>
+
+<header>
+    <h1>Welcome Back</h1>
+    <p>Sign in to plan your next adventure</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="#" onclick="startTripPlanning()">Plan Trip</a>
+    <a href="favourites.html">Favorites</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html" id="loginLink">Login</a>
+    <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+    <span id="userDisplay" style="font-weight:700; color:var(--primary);"></span>
+    <button id="logoutBtn" onclick="logout()" style="display:none; background:none; color:var(--text-muted); padding:0; border:none; font-size:0.9rem;">Logout</button>
+    
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</nav>
+
+<div class="container" style="max-width: 500px;">
+    <div class="card">
+        <div class="flex gap-4" style="margin-bottom: 2rem;">
+            <button onclick="showLogin()" id="loginBtn" style="flex:1;">Login</button>
+            <button onclick="showRegister()" id="regBtn" style="flex:1; background:none; color:var(--text-main); border:1px solid var(--border);">Register</button>
+        </div>
+
+        <!-- ================= LOGIN ================= -->
+        <div id="loginSection">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <label>Email Address</label>
+                <input type="email" id="login_email" placeholder="name@example.com" required>
+                
+                <label>Password</label>
+                <input type="password" id="login_password" placeholder="••••••••" required>
+                
+                <button type="submit" style="width:100%;">Sign In</button>
+            </form>
+            <p id="loginMsg" style="text-align:center; margin-top:1rem;"></p>
+        </div>
+
+        <!-- ================= REGISTER ================= -->
+        <div id="registerSection" style="display:none;">
+            <h2>Create Account</h2>
+            <form id="registerForm">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="John Doe" required>
+                
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="john@example.com" required>
+                
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Min. 8 characters" required>
+                
+                <label>Phone Number</label>
+                <input type="text" id="phone" placeholder="+1 234 567 890" required>
+                
+                <button type="submit" style="width:100%;">Create Account</button>
+            </form>
+            <p id="registerMsg" style="text-align:center; margin-top:1rem;"></p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    Smart Tourist Guide System © 2026 | Secure & Encrypted
+</footer>
+
+<script>
+/* ================= THEME LOGIC ================= */
+function initTheme() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = newTheme === 'dark' ? '☀️' : '🌙';
+}
+
+initTheme();
+
+/* ================= AUTH LOGIC ================= */
+const username = localStorage.getItem("username");
+const user_id = localStorage.getItem("user_id");
+const role = localStorage.getItem("role");
+
+/* ================= TOGGLE ================= */
+function showLogin(){
+    document.getElementById("loginSection").style.display = "block";
+    document.getElementById("registerSection").style.display = "none";
+    document.getElementById("loginBtn").style.background = "var(--primary)";
+    document.getElementById("loginBtn").style.color = "white";
+    document.getElementById("regBtn").style.background = "none";
+    document.getElementById("regBtn").style.color = "var(--text-main)";
+}
+
+function showRegister(){
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("registerSection").style.display = "block";
+    document.getElementById("regBtn").style.background = "var(--primary)";
+    document.getElementById("regBtn").style.color = "white";
+    document.getElementById("loginBtn").style.background = "none";
+    document.getElementById("loginBtn").style.color = "var(--text-main)";
+}
+
+if(user_id && user_id !== "undefined" && user_id !== "null") {
+    document.getElementById("userDisplay").innerText = "Hi, " + username;
+    document.getElementById("logoutBtn").style.display = "inline-block";
+    document.getElementById("loginLink").style.display = "none";
+    if(role === "admin") {
+        document.getElementById("adminLink").style.display = "inline-block";
+    }
+}
+
+// Check URL parameter for register tab
+const urlParams = new URLSearchParams(window.location.search);
+if(urlParams.get('tab') === 'register') {
+    showRegister();
+}
+
+window.logout = function(){
+    localStorage.clear();
+    window.location.href = "index.html";
+}
+
+function startTripPlanning(){
+    const user = localStorage.getItem("user_id");
+    if(user && user !== "undefined" && user !== "null") {
+        window.location.href = "tripplanner.html";
+    } else {
+        window.location.href = "login.html";
+    }
+}
+
+/* ================= LOGIN ================= */
+document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const email = document.getElementById("login_email").value.trim().toLowerCase();
+    const password = document.getElementById("login_password").value;
+    
+    fetch("/login",{
+
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({email, password})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        const msg = document.getElementById("loginMsg");
+        msg.innerText = data.message;
+        if(data.message === "Login successful"){
+            localStorage.setItem("user_id", data.user_id);
+            localStorage.setItem("username", data.name);
+            localStorage.setItem("role", data.role);
+            window.location.href = "index.html";
+        }else{
+            msg.className = "error";
+        }
+    });
+});
+
+/* ================= REGISTER ================= */
+document.getElementById("registerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    const phone = document.getElementById("phone").value;
+    const msg = document.getElementById("registerMsg");
+
+    // VALIDATION
+    if(!email.endsWith("@gmail.com")) {
+        msg.innerText = "Only @gmail.com emails are allowed";
+        msg.className = "error";
+        return;
+    }
+
+    if(!/^\d{10}$/.test(phone)) {
+        msg.innerText = "Phone number must be exactly 10 digits";
+        msg.className = "error";
+        return;
+    }
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])(?=.{8,})/;
+    if(!passwordRegex.test(password)) {
+        msg.innerText = "Password must be 8+ chars with Uppercase, Lowercase, Number and Special char";
+        msg.className = "error";
+        return;
+    }
+    
+    fetch("/register",{
+
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({name, email, password, phone})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        msg.innerText = data.message;
+        if(data.message === "User registered successfully"){
+            msg.className = "success";
+            setTimeout(showLogin, 1500);
+            document.getElementById("registerForm").reset();
+        }else{
+            msg.className = "error";
+        }
+    });
+});
+
+</script>
+
+</body>
+</html>

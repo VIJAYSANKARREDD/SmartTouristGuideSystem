@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Destinations | Smart Tourist Guide</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="real-images.js?v=3"></script>
+
+
+<style>
+/* Dashboard Layout */
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    min-height: 100vh;
+    background: var(--bg-main);
+}
+
+/* Sidebar Navigation */
+.sidebar {
+    background: linear-gradient(180deg, #0d1117 0%, #0f172a 100%);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255,255,255,0.06);
+}
+.sidebar-logo { padding: 1.75rem 1.5rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.07); margin-bottom: 0.5rem; text-decoration: none !important; }
+.sidebar-logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, #6366f1, #06b6d4); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; box-shadow: 0 4px 12px rgba(99,102,241,0.35); }
+.sidebar-logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+.sidebar-logo-text strong { font-size: 0.95rem; font-weight: 800; color: #f1f5f9; }
+.sidebar-logo-text span { font-size: 0.7rem; color: #64748b; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #475569; letter-spacing: 0.1em; text-transform: uppercase; padding: 1rem 1.5rem 0.4rem; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 0.15rem; padding: 0 0.75rem; }
+.sidebar-nav a { color: #94a3b8; text-decoration: none; padding: 0.7rem 0.85rem; border-radius: 8px; font-weight: 500; font-size: 0.875rem; transition: all 0.18s ease; display: flex; align-items: center; gap: 0.75rem; }
+.sidebar-nav a .nav-icon { width: 20px; text-align: center; font-size: 1rem; flex-shrink: 0; opacity: 0.8; }
+.sidebar-nav a:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
+.sidebar-nav a.active { background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(6,182,212,0.08)); color: #a5b4fc; font-weight: 600; border-left: 2px solid #6366f1; padding-left: calc(0.85rem - 2px); }
+.sidebar-nav a.active .nav-icon { opacity: 1; }
+.sidebar-bottom { margin-top: auto; padding: 1rem 0.75rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.06); }
+
+/* Main Content Area */
+.main-content {
+    padding: 0;
+}
+
+/* Top Header */
+.top-header {
+    background: var(--bg-card);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.header-left h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.header-left p {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Dashboard Content */
+.dashboard-content {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.place-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.place-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+}
+
+.place-content {
+    padding: 2rem;
+    flex-grow: 1;
+}
+
+.place-footer {
+    padding: 1rem 2rem;
+    background: var(--bg-main);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rating-badge {
+    background: var(--accent);
+    color: #000;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.search-container {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 3rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    border: 1px solid var(--border);
+}
+
+.search-container > div {
+    flex: 1;
+    min-width: 250px;
+}
+
+.search-container input, .search-container select {
+    margin-bottom: 0;
+}
+
+.review-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+
+.review-item {
+    background: var(--bg-main);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    margin-top: 1rem;
+    border-left: 4px solid var(--primary);
+}
+
+.star-rating {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    color: var(--accent);
+    cursor: pointer;
+    margin: 1rem 0;
+}
+.place-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.real-image-unavailable {
+    object-fit: contain;
+    background: #101827;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        z-index: 100;
+        transition: var(--transition);
+    }
+    
+    .sidebar.open {
+        left: 0;
+    }
+    
+    .mobile-menu-btn {
+        display: block;
+    }
+}
+
+@media (min-width: 1025px) {
+    .mobile-menu-btn {
+        display: none;
+    }
+}
+
+.mobile-menu-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-main);
+    padding: 0.5rem;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🧭</div>
+            <div class="sidebar-logo-text">
+                <strong>Smart Tourist</strong>
+                <span>Guide System</span>
+            </div>
+        </div>
+        <div class="sidebar-section-label">Navigation</div>
+        <nav class="sidebar-nav">
+            <a href="index.html"><span class="nav-icon">⊞</span> Dashboard</a>
+            <a href="destinations.html" class="active"><span class="nav-icon">🗺</span> Destinations</a>
+            <a href="tripplanner.html"><span class="nav-icon">✈</span> Plan a Trip</a>
+            <a href="favourites.html"><span class="nav-icon">♡</span> Favourites</a>
+            <a href="trip-history.html"><span class="nav-icon">📋</span> Trip History</a>
+        </nav>
+        <div class="sidebar-section-label" style="margin-top:0.75rem;">Account</div>
+        <nav class="sidebar-nav">
+            <a href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+            <a href="#" onclick="openChatbot()"><span class="nav-icon">💬</span> Travel Assistant</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <nav class="sidebar-nav" style="padding:0;">
+                <a href="#" onclick="logout()" style="color:#ef4444;"><span class="nav-icon">⏻</span> Logout</a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                <h1>Tourist Destinations</h1>
+                <p>Explore hidden gems and popular attractions</p>
+            </div>
+            <div class="header-right">
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" style="background:none; border:1px solid var(--border); padding:0.5rem; border-radius:50%;">🌙</button>
+                <div id="userInfo" style="display:flex; align-items:center; gap:1rem;">
+                    <span id="userDisplay" style="font-weight:700; color:var(--primary);"></span>
+                    <button onclick="logout()" style="background:none; border:1px solid var(--border); padding:0.5rem 1rem; border-radius:10px; font-size:0.9rem;">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- SEARCH & FILTER -->
+            <div class="search-container">
+                <div>
+                    <label>Search Places</label>
+                    <div style="display:flex; gap:0.5rem;">
+                        <input type="text" id="searchInput" placeholder="Search by name or description..." onkeyup="filterPlaces()">
+                        <button onclick="document.getElementById('imageInput').click()" style="padding:0; width:50px; background:var(--bg-main); border:1px solid var(--border); font-size:1.2rem; cursor:pointer;" title="Search by Image">📷</button>
+                        <input type="file" id="imageInput" style="display:none;" onchange="simulateVisualSearch()">
+                    </div>
+                </div>
+                <div>
+                    <label>Filter by City</label>
+                    <select id="cityFilter" onchange="filterPlaces()">
+                        <option value="All">All Cities</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2 style="margin:0;">Destinations</h2>
+                <button onclick="toggleMap()" id="mapBtn" style="background:var(--primary); color:white; padding:0.5rem 1rem; border-radius:10px;">📍 View Map</button>
+            </div>
+
+            <div id="mapContainer" style="display:none; height: 400px; border-radius: 16px; margin-bottom: 2rem; border: 1px solid var(--border); z-index:1;"></div>
+
+            <div id="placesContainer" class="grid"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+/* ================= THEME LOGIC ================= */
+function initTheme() {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    const themeBtn = document.getElementById('themeBtn');
+    if(themeBtn) themeBtn.innerText = newTheme === 'dark' ? '☀️' : '🌙';
+}
+
+initTheme();
+
+/* ================= AUTH LOGIC ================= */
+const username = localStorage.getItem("username");
+const user_id = localStorage.getItem("user_id");
+const role = localStorage.getItem("role");
+
+if(user_id && user_id !== "undefined" && user_id !== "null") {
+    document.getElementById("userDisplay").innerText = username;
+} else {
+    window.location.href = "login.html";
+}
+
+window.logout = function(){
+    console.log("Logout function called");
+    try {
+        localStorage.removeItem("username");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("role");
+        console.log("LocalStorage cleared");
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Error during logout. Please try again.");
+    }
+}
+
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+function openChatbot() {
+    alert('Travel Assistant feature coming soon!');
+}
+
+/* ================= FETCH CITIES ================= */
+function fetchCities() {
+    fetch("/cities")
+
+    .then(res => res.json())
+    .then(data => {
+        const select = document.getElementById("cityFilter");
+        data.forEach(city => {
+            const opt = document.createElement("option");
+            opt.value = city;
+            opt.innerText = city;
+            select.appendChild(opt);
+        });
+    });
+}
+
+fetchCities();
+
+/* ================= MAP LOGIC ================= */
+let map = null;
+const cityCoords = {
+    "Mysore": [12.2958, 76.6394],
+    "Coorg": [12.3375, 75.8069],
+    "Goa": [15.2993, 74.1240],
+    "Hampi": [15.3350, 76.4600],
+    "Bangalore": [12.9716, 77.5946],
+    "Ooty": [11.4102, 76.6950],
+    "Munnar": [10.0889, 77.0595],
+    "Jaipur": [26.9124, 75.7873],
+    "Manali": [32.2432, 77.1892],
+    "Hyderabad": [17.3850, 78.4867]
+};
+
+function toggleMap() {
+    const container = document.getElementById("mapContainer");
+    const btn = document.getElementById("mapBtn");
+    if (container.style.display === "none") {
+        container.style.display = "block";
+        btn.innerText = "✖ Close Map";
+        if (!map) initMap();
+    } else {
+        container.style.display = "none";
+        btn.innerText = "📍 View Map";
+    }
+}
+
+function initMap() {
+    map = L.map('mapContainer').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    Object.keys(cityCoords).forEach(city => {
+        L.marker(cityCoords[city]).addTo(map)
+            .bindPopup(`<b>${city}</b><br><a href="#" onclick="filterByCity('${city}')">View Places</a>`);
+    });
+}
+
+function filterByCity(city) {
+    document.getElementById("cityFilter").value = city;
+    filterPlaces();
+    window.scrollTo({ top: document.getElementById("placesContainer").offsetTop - 100, behavior: 'smooth' });
+}
+
+/* ================= DATA HANDLING ================= */
+
+
+let allPlaces = [];
+
+function loadPlaces() {
+    fetch("/places")
+
+    .then(res=>res.json())
+    .then(data=>{
+        allPlaces = data;
+        renderPlaces(data);
+    });
+}
+
+function renderPlaces(data) {
+    const container = document.getElementById("placesContainer");
+    container.innerHTML = "";
+    
+    // Group by city
+    const grouped = {};
+    data.forEach(p => {
+        if (!grouped[p.city]) grouped[p.city] = [];
+        grouped[p.city].push(p);
+    });
+
+    for (const city in grouped) {
+        const cityHeader = document.createElement("div");
+        cityHeader.className = "city-group-header";
+        cityHeader.style = "grid-column: 1 / -1; margin: 3rem 0 1.5rem; padding: 1rem 2rem; background:rgba(255,255,255,0.05); border-left: 5px solid var(--primary); border-radius:10px;";
+        cityHeader.innerHTML = `<h2 style="margin:0; color:var(--primary); font-size:2rem;">📍 ${city}</h2>`;
+        container.appendChild(cityHeader);
+
+        grouped[city].forEach(place => {
+            const card = document.createElement("div");
+            card.className = "place-card";
+            card.innerHTML = `
+                <img ${realImageAttrs(place.place_name, place.city, "place")} class="place-img" onerror="markImageUnavailable(this)">
+                <div class="place-content">
+                    <div class="flex justify-between items-center" style="margin-bottom:1rem;">
+                        <span style="font-size:0.8rem; font-weight:700; color:var(--primary); text-transform:uppercase;">${place.city}</span>
+                        <div class="rating-badge">⭐ ${Number(place.rating).toFixed(1)}</div>
+                    </div>
+                    <h2 style="font-size:1.5rem; margin-bottom:1rem;">${place.place_name}</h2>
+                    <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1.5rem;">${place.description}</p>
+                    
+                    <div class="flex gap-4">
+                        <button onclick="addFavorite(${place.place_id})" style="background:none; color:var(--primary); border:1px solid var(--primary); flex:1;">❤️ Favorite</button>
+                        <button onclick="toggleReviews(${place.place_id})" style="flex:1;">💬 Reviews</button>
+                    </div>
+
+                    <div id="reviewSection_${place.place_id}" class="review-section" style="display:none;">
+                        <h3>User Reviews</h3>
+                        <div id="reviews_${place.place_id}">Loading...</div>
+                        <div style="margin-top:2rem;">
+                            <h4>Add Your Review</h4>
+                            <input type="hidden" id="rating_${place.place_id}" value="5">
+                            <div class="star-rating" id="stars_${place.place_id}">
+                                <span onclick="setRating(${place.place_id},1)">☆</span>
+                                <span onclick="setRating(${place.place_id},2)">☆</span>
+                                <span onclick="setRating(${place.place_id},3)">☆</span>
+                                <span onclick="setRating(${place.place_id},4)">☆</span>
+                                <span onclick="setRating(${place.place_id},5)">☆</span>
+                            </div>
+                            <textarea id="comment_${place.place_id}" placeholder="Share your experience..."></textarea>
+                            <button onclick="addReview(${place.place_id})" style="width:100%;">Submit Review</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="place-footer">
+                    <a href="https://www.google.com/maps?q=${place.place_name}, ${place.city}" target="_blank" style="font-size:0.85rem; color:var(--primary); text-decoration:none; font-weight:600;">📍 View on Maps</a>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    hydrateRealImages(container);
+}
+
+
+function filterPlaces() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const city = document.getElementById("cityFilter").value;
+    
+    const filtered = allPlaces.filter(p => {
+        const matchesSearch = p.place_name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search);
+        const matchesCity = city === "All" || p.city === city;
+        return matchesSearch && matchesCity;
+    });
+    
+    renderPlaces(filtered);
+}
+
+function toggleReviews(place_id) {
+    const sec = document.getElementById(`reviewSection_${place_id}`);
+    if(sec.style.display === "none") {
+        sec.style.display = "block";
+        loadReviews(place_id);
+    } else {
+        sec.style.display = "none";
+    }
+}
+
+function setRating(place_id, rating) {
+    document.getElementById(`rating_${place_id}`).value = rating;
+    const stars = document.getElementById(`stars_${place_id}`).children;
+    for(let i=0; i<5; i++) {
+        stars[i].innerText = i < rating ? "★" : "☆";
+    }
+}
+
+function loadReviews(place_id) {
+    fetch(`/reviews/${place_id}`)
+
+    .then(res=>res.json())
+    .then(data=>{
+        let html = "";
+        if(data.length === 0) {
+            html = "<p style='font-style:italic; color:var(--text-muted);'>No reviews yet. Be the first!</p>";
+        } else {
+            data.forEach(r=>{
+                html += `
+                    <div class="review-item">
+                        <div class="flex justify-between items-center" style="margin-bottom:0.5rem;">
+                            <strong>${r.name}</strong>
+                            <span style="color:var(--accent);">★ ${r.rating}</span>
+                        </div>
+                        <p style="font-size:0.9rem;">${r.comment}</p>
+                    </div>
+                `;
+            });
+        }
+        document.getElementById(`reviews_${place_id}`).innerHTML = html;
+    });
+}
+
+function addReview(place_id) {
+    if(!user_id) return alert("Please login first");
+    const rating = document.getElementById(`rating_${place_id}`).value;
+    const comment = document.getElementById(`comment_${place_id}`).value;
+    
+    fetch("/addReview",{
+
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({user_id, place_id, rating, comment})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        alert(data.message);
+        document.getElementById(`comment_${place_id}`).value = "";
+        loadReviews(place_id);
+    });
+}
+
+function simulateVisualSearch() {
+    const searchInput = document.getElementById("searchInput");
+    searchInput.value = "Analyzing image...";
+    
+    setTimeout(() => {
+        // Randomly pick a popular place name for simulation
+        const demoPlaces = ["Mysore Palace", "Abbey Falls", "Amber Fort", "Hawa Mahal", "ISKCON"];
+        const found = demoPlaces[Math.floor(Math.random() * demoPlaces.length)];
+        searchInput.value = found;
+        filterPlaces();
+        alert("AI Visual Search: Identified as '" + found + "'");
+    }, 2000);
+}
+
+function addFavorite(place_id) {
+
+    if(!user_id) return alert("Please login first");
+    fetch("/addFavorite",{
+
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({user_id, place_id})
+    })
+    .then(res=>res.json())
+    .then(data=>alert(data.message));
+}
+
+loadPlaces();
+</script>
+
+</body>
+
+</html>
